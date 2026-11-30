@@ -108,7 +108,6 @@ export const projects: Project[] = [
     ],
     stack: ["JavaScript", "Web Serial API", "TensorFlow.js", "MediaPipe"],
     links: [{ label: "cardluxe.in", href: "https://junior.blockzieai.com/" }],
-    accent: "#046a38",
     accent: "#ea580c",
   },
   {
