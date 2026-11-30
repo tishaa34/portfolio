@@ -8,6 +8,7 @@ export const profile = {
   email: "dharanitisha3@gmail.com",
   github: "https://github.com/tishaa34",
   linkedin: "https://www.linkedin.com/in/tisha-dharani-1a30b2306/",
+  photo: "", // TODO: put a headshot in /public (e.g. /headshot.jpg) and set "./headshot.jpg"
   resume: "", // TODO: add a link to your resume PDF (e.g. /resume.pdf in /public)
   tagline: "I build and run the platforms that STEM classrooms depend on.",
 };

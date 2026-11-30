@@ -2,7 +2,9 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { about, currentlyLearning, profile, projects, skills, type Project } from "./data";
 import { GithubMark, SkillIcon } from "./components/Icon";
 
-const DeskScene = lazy(() => import("./components/DeskScene"));
+const Scene = lazy(() => import("./components/scene/Scene"));
+
+const isMobile = () => window.matchMedia?.("(max-width: 768px), (pointer: coarse)").matches ?? false;
 
 const sections = ["skills", "projects", "about", "contact"] as const;
 
@@ -17,18 +19,12 @@ function readTheme(): boolean {
 export default function App() {
   const [dark, setDark] = useState(readTheme);
   const [zoom, setZoom] = useState(0);
-  const [diving, setDiving] = useState(false);
-
-  // "Explore": fly the camera into the monitor, then hand off to the page.
-  const explore = (e: React.MouseEvent) => {
-    e.preventDefault();
-    setDiving(true);
-    setTimeout(() => {
-      document.getElementById("skills")?.scrollIntoView({ behavior: "smooth" });
-      setTimeout(() => setDiving(false), 800);
-    }, 900);
-  };
+  const [exploring, setExploring] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [ready, setReady] = useState(false);
+  const [mobile] = useState(isMobile);
   const [active, setActive] = useState<string>("");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
@@ -58,34 +54,60 @@ export default function App() {
         <a href="#top" className="logo">
           {profile.name}
         </a>
-        <div className="nav-links">
+        <div className={`nav-links ${menuOpen ? "open" : ""}`}>
           {sections.map((s) => (
-            <a key={s} href={`#${s}`} className={active === s ? "active" : ""}>
+            <a key={s} href={`#${s}`} className={`nav-link ${active === s ? "active" : ""}`} onClick={() => setMenuOpen(false)}>
               {s === "about" ? "About Me" : s[0].toUpperCase() + s.slice(1)}
             </a>
           ))}
+        </div>
+        <div className="nav-actions">
           <button className="theme-btn" onClick={() => setDark((d) => !d)} aria-label="Toggle dark mode">
-            {dark ? "☀" : "☾"}
+            {dark ? (
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+              </svg>
+            )}
+          </button>
+          <button className="menu-btn" onClick={() => setMenuOpen((o) => !o)} aria-label="Open menu" aria-expanded={menuOpen}>
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+              {menuOpen ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+            </svg>
           </button>
         </div>
       </nav>
 
       <header id="top" className="hero">
-        <div className="scene">
-          <Suspense fallback={<div className="scene-loading">Setting up the desk…</div>}>
-            <DeskScene dark={dark} zoom={diving ? 1 : zoom} />
+        <div className={`scene ${exploring ? "exploring" : ""}`}>
+          <Suspense fallback={null}>
+            <Scene dark={dark} exploring={exploring} scroll={zoom} mobile={mobile} onProgress={setProgress} onReady={() => setReady(true)} />
           </Suspense>
+          <div className={`scene-loading ${ready ? "done" : ""}`} aria-hidden={ready}>
+            <div className="spinner" />
+            <span>Setting up the desk… {Math.round(progress)}%</span>
+          </div>
         </div>
         <div className="hero-copy">
-          <a href="#skills" className="btn btn-primary explore" onClick={explore}>
-            {/* Lucide "rotate-3d" icon (ISC license) */}
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-              <path d="M16.466 7.5C15.643 4.237 13.952 2 12 2 9.239 2 7 6.477 7 12s2.239 10 5 10c.342 0 .677-.069 1-.2" />
-              <path d="m15.194 13.707 3.814 1.86-1.86 3.814" />
-              <path d="M19 15.57c-1.804.885-4.274 1.43-7 1.43-5.523 0-10-2.239-10-5s4.477-5 10-5c4.838 0 8.873 1.718 9.8 4" />
-            </svg>
-            Explore
-          </a>
+          <button className={`btn btn-primary explore ${ready ? "" : "hidden"}`} onClick={() => setExploring((x) => !x)}>
+            {exploring ? (
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                <path d="M6 6l12 12M18 6L6 18" />
+              </svg>
+            ) : (
+              /* Lucide "rotate-3d" icon (ISC license) */
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M16.466 7.5C15.643 4.237 13.952 2 12 2 9.239 2 7 6.477 7 12s2.239 10 5 10c.342 0 .677-.069 1-.2" />
+                <path d="m15.194 13.707 3.814 1.86-1.86 3.814" />
+                <path d="M19 15.57c-1.804.885-4.274 1.43-7 1.43-5.523 0-10-2.239-10-5s4.477-5 10-5c4.838 0 8.873 1.718 9.8 4" />
+              </svg>
+            )}
+            {exploring ? "Stop exploring" : "Explore"}
+          </button>
         </div>
       </header>
 
