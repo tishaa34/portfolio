@@ -5,9 +5,9 @@ export const profile = {
   role: "Software Engineer",
   company: "STEMbotix",
   location: "Gandhinagar, Gujarat, India",
-  email: "tisha@stembotix.com", // TODO: swap for a personal email if you prefer
+  email: "dharanitish3@gmail.com", // TODO: swap for a personal email if you prefer
   github: "https://github.com/tishaa34",
-  linkedin: "", // TODO: add your LinkedIn URL
+  linkedin: "https://www.linkedin.com/in/tisha-dharani-1a30b2306/", // TODO: add your LinkedIn URL
   resume: "", // TODO: add a link to your resume PDF (e.g. /resume.pdf in /public)
   tagline: "I build and run the platforms that STEM classrooms depend on.",
 };
@@ -158,23 +158,10 @@ export const projects: Project[] = [
     stack: ["Zoho CRM", "REST APIs", "NestJS"],
     accent: "#dc2626",
   },
-  {
-    title: "DentBot",
-    kind: "Freelance · AI chatbot",
-    summary:
-      "An AI chatbot demo website for a dental clinic in Gandhinagar, the first of a series of chatbot sites for local small businesses.",
-    built: [
-      "A clinic website with an embedded AI assistant for patient questions.",
-      "Pitch material in English, Hinglish and Gujarati.",
-    ],
-    hard: ["Making the bot genuinely useful to patients, not just a novelty."],
-    stack: ["AI / LLMs", "Web"],
-    accent: "#0891b2",
-  },
 ];
 
 export const about = [
   "Hi, I'm Tisha, a software engineer at STEMbotix in Gandhinagar. We sell STEM kits to schools, and I build and run the software around them: the LMS, single sign-on, the visual programming tool kids use with the kits, and the AWS infrastructure underneath it all.",
   "My work sits where product meets operations. One week I'm designing a Keycloak migration, the next I'm writing pytest suites, verifying security on staging or trimming the AWS bill. I like owning a feature from the first conversation through release, and then keeping it healthy in production.",
-  "Outside work I'm building Cardluxe, a QR-based digital business card, and AI chatbot sites for local businesses. I work in English, Gujarati and Hindi.",
+  "Outside work I'm building Cardluxe, a QR-based digital business card. I work in English, Gujarati and Hindi.",
 ];
