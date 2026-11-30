@@ -39,7 +39,7 @@ export function SkillIcon({ skill, dark }: { skill: Skill; dark: boolean }) {
   // Very dark brand colours disappear in dark mode — lift them.
   const tooDark = parseInt(icon.hex, 16) < 0x333333;
   return (
-    <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden fill={dark && tooDark ? "#e2e8f0" : `#${icon.hex}`}>
+    <svg viewBox="0 0 24 24" aria-hidden fill={dark && tooDark ? "#e2e8f0" : `#${icon.hex}`}>
       <path d={icon.path} />
     </svg>
   );

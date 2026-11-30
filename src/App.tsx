@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { about, currentlyLearning, profile, projects, skills, type Project } from "./data";
 import { GithubMark, SkillIcon } from "./components/Icon";
 
@@ -25,6 +25,22 @@ export default function App() {
   const [mobile] = useState(isMobile);
   const [active, setActive] = useState<string>("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const skillsRef = useRef<HTMLDivElement>(null);
+  const [skillsIn, setSkillsIn] = useState(false);
+
+  // Fade the skill tiles in the first time the grid scrolls into view.
+  useEffect(() => {
+    const el = skillsRef.current;
+    if (!el || !("IntersectionObserver" in window)) return setSkillsIn(true);
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) {
+        setSkillsIn(true);
+        io.disconnect();
+      }
+    }, { threshold: 0.2 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? "dark" : "light";
@@ -114,10 +130,12 @@ export default function App() {
       <main>
         <section id="skills">
           <h2>Skills</h2>
-          <div className="skills-grid">
+          <div className={`skills-grid ${skillsIn ? "in" : ""}`} ref={skillsRef}>
             {skills.map((s, i) => (
-              <div className="skill" key={s.name} style={{ animationDelay: `${i * 30}ms` }} tabIndex={0} aria-label={s.name}>
-                <SkillIcon skill={s} dark={dark} />
+              <div className="skill" key={s.name} style={{ animationDelay: `${i * 50}ms` }} tabIndex={0} aria-label={s.name}>
+                <div className="skill-tile">
+                  <SkillIcon skill={s} dark={dark} />
+                </div>
                 <span className="skill-name">{s.name}</span>
               </div>
             ))}
