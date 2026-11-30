@@ -5,9 +5,9 @@ export const profile = {
   role: "Software Engineer",
   company: "STEMbotix",
   location: "Gandhinagar, Gujarat, India",
-  email: "dharanitish3@gmail.com", // TODO: swap for a personal email if you prefer
+  email: "dharanitisha3@gmail.com",
   github: "https://github.com/tishaa34",
-  linkedin: "https://www.linkedin.com/in/tisha-dharani-1a30b2306/", // TODO: add your LinkedIn URL
+  linkedin: "https://www.linkedin.com/in/tisha-dharani-1a30b2306/",
   resume: "", // TODO: add a link to your resume PDF (e.g. /resume.pdf in /public)
   tagline: "I build and run the platforms that STEM classrooms depend on.",
 };
@@ -43,20 +43,21 @@ export const currentlyLearning = "Redis caching & MCP servers";
 
 export type Project = {
   title: string;
-  kind: string; // e.g. "Professional · STEMbotix"
+  kind: string; // e.g. "Professional | STEMbotix"
   summary: string;
   built: string[];
   hard: string[];
   stack: string[];
   stats?: string[];
   links?: { label: string; href: string }[];
+  repo?: string; // GitHub repository URL, shows a "Repository" button
   accent: string;
 };
 
 export const projects: Project[] = [
   {
     title: "STEMbotix LMS",
-    kind: "Professional · STEMbotix",
+    kind: "Professional | STEMbotix",
     summary:
       "A multi-school, multi-tenant learning platform used by students, instructors and institutes. I work across the product: features, QA, security verification and the AWS infrastructure it runs on.",
     stats: ["6,000+ students", "240 institutes", "2–3 releases / month"],
@@ -75,7 +76,7 @@ export const projects: Project[] = [
   },
   {
     title: "Unified SSO on Keycloak",
-    kind: "Professional · STEMbotix",
+    kind: "Professional | STEMbotix",
     summary:
       "One login for the whole STEMbotix ecosystem. I consolidated identities from the LMS (PostgreSQL) and Blockzie (MongoDB) into a single Keycloak identity provider.",
     built: [
@@ -93,7 +94,7 @@ export const projects: Project[] = [
   },
   {
     title: "Blockzie JR",
-    kind: "Professional · Solo build",
+    kind: "Professional | Solo build",
     summary:
       "A browser-native visual programming tool for kids. Drag blocks, plug in a STEMbotix kit over USB, and add camera-based AI — all with no backend at all.",
     built: [
@@ -112,7 +113,7 @@ export const projects: Project[] = [
   },
   {
     title: "DealFlow360",
-    kind: "Hackathon · Odoo Hackathon 2026 — 3rd runner-up",
+    kind: "Hackathon | Odoo Hackathon 2026 — 3rd runner-up",
     summary:
       "A B2B sales-operations platform built with Parin during the Odoo Hackathon 2026, finishing as third runner-up.",
     built: [
@@ -128,7 +129,7 @@ export const projects: Project[] = [
   },
   {
     title: "Cardluxe",
-    kind: "Startup · In stealth",
+    kind: "Startup | In stealth",
     summary:
       "QR-code digital business cards for doctors and shops. A customer scans the code and the contact saves straight to their phone as a vCard.",
     built: [
@@ -145,7 +146,7 @@ export const projects: Project[] = [
   },
   {
     title: "Zoho CRM integration",
-    kind: "Professional · STEMbotix",
+    kind: "Professional | STEMbotix",
     summary:
       "Connected the LMS to Zoho CRM so school leads flow straight into the sales pipeline, as the first step of a lead-to-GST-invoice architecture.",
     built: [

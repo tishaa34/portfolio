@@ -17,6 +17,17 @@ function readTheme(): boolean {
 export default function App() {
   const [dark, setDark] = useState(readTheme);
   const [zoom, setZoom] = useState(0);
+  const [diving, setDiving] = useState(false);
+
+  // "Explore": fly the camera into the monitor, then hand off to the page.
+  const explore = (e: React.MouseEvent) => {
+    e.preventDefault();
+    setDiving(true);
+    setTimeout(() => {
+      document.getElementById("skills")?.scrollIntoView({ behavior: "smooth" });
+      setTimeout(() => setDiving(false), 800);
+    }, 900);
+  };
   const [active, setActive] = useState<string>("");
 
   useEffect(() => {
@@ -62,16 +73,16 @@ export default function App() {
       <header id="top" className="hero">
         <div className="scene">
           <Suspense fallback={<div className="scene-loading">Setting up the desk…</div>}>
-            <DeskScene dark={dark} zoom={zoom} />
+            <DeskScene dark={dark} zoom={diving ? 1 : zoom} />
           </Suspense>
         </div>
         <div className="hero-copy">
-          <p className="eyebrow">
-            {profile.role} · {profile.company}
-          </p>
-          <h1>{profile.tagline}</h1>
-          <a href="#skills" className="btn btn-primary explore">
-            ⌖ Explore
+          <a href="#skills" className="btn btn-primary explore" onClick={explore}>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
+              <circle cx="12" cy="12" r="7" />
+              <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+            </svg>
+            Explore
           </a>
         </div>
       </header>
@@ -154,6 +165,18 @@ function ProjectCard({ p, flip }: { p: Project; flip: boolean }) {
   return (
     <article className={`project ${flip ? "flip" : ""}`} style={{ ["--accent" as string]: p.accent }}>
       <div className="project-visual">
+        <div className="project-links">
+          {p.links?.map((l) => (
+            <a key={l.href} className="btn btn-primary btn-sm" href={l.href} target="_blank" rel="noreferrer">
+              Visit ↗
+            </a>
+          ))}
+          {p.repo && (
+            <a className="btn btn-dark btn-sm" href={p.repo} target="_blank" rel="noreferrer">
+              <GithubMark /> Repository
+            </a>
+          )}
+        </div>
         <div className="mock">
           <div className="mock-bar">
             <i />
@@ -176,19 +199,9 @@ function ProjectCard({ p, flip }: { p: Project; flip: boolean }) {
             </div>
           </div>
         </div>
-        {p.links && (
-          <div className="project-links">
-            {p.links.map((l) => (
-              <a key={l.href} className="btn btn-primary" href={l.href} target="_blank" rel="noreferrer">
-                Visit ↗
-              </a>
-            ))}
-          </div>
-        )}
       </div>
       <div className="project-info">
         <h3>{p.title}</h3>
-        <p className="kind">{p.kind}</p>
         <p>{p.summary}</p>
         <div className="tabs" role="tablist">
           <button role="tab" aria-selected={tab === "built"} className={tab === "built" ? "on" : ""} onClick={() => setTab("built")}>
@@ -203,6 +216,7 @@ function ProjectCard({ p, flip }: { p: Project; flip: boolean }) {
             <li key={t}>{t}</li>
           ))}
         </ul>
+        <p className="kind">{p.kind}</p>
       </div>
     </article>
   );

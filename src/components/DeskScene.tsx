@@ -31,10 +31,10 @@ function useCodeTexture(dark: boolean) {
       ["#c084fc", "export async function migrateUsers() {"],
       ["#94a3b8", "  const users = await lms.user.findMany();"],
       ["#94a3b8", "  for (const u of users) {"],
-      ["#5eead4", "    await keycloak.users.create({"],
+      ["#fdba74", "    await keycloak.users.create({"],
       ["#fbbf24", "      id: u.sub,  // keep the UUID"],
       ["#fbbf24", "      credentials: [bcrypt(u.hash)],"],
-      ["#5eead4", "    });"],
+      ["#fdba74", "    });"],
       ["#94a3b8", "  }"],
       ["#c084fc", "  return { migrated: users.length };"],
       ["#94a3b8", "}"],
@@ -68,8 +68,8 @@ function useProfileTexture(dark: boolean) {
     g.fillRect(0, 0, c.width, c.height);
     // avatar
     const grad = g.createLinearGradient(220, 70, 300, 150);
-    grad.addColorStop(0, "#14b8a6");
-    grad.addColorStop(1, "#0f766e");
+    grad.addColorStop(0, "#fb923c");
+    grad.addColorStop(1, "#ea580c");
     g.fillStyle = grad;
     g.beginPath();
     g.arc(150, 150, 62, 0, Math.PI * 2);
@@ -81,7 +81,7 @@ function useProfileTexture(dark: boolean) {
     g.fillText("TD", 150, 152);
     // name
     g.textAlign = "left";
-    g.fillStyle = dark ? "#5eead4" : "#0f766e";
+    g.fillStyle = dark ? "#fdba74" : "#ea580c";
     g.font = "64px 'Dancing Script', cursive";
     g.fillText(profile.name, 240, 130);
     g.fillStyle = dark ? "#cbd5e1" : "#334155";
@@ -93,11 +93,11 @@ function useProfileTexture(dark: boolean) {
     g.font = "600 20px Manrope, sans-serif";
     chips.forEach((t) => {
       const w = g.measureText(t).width + 32;
-      g.fillStyle = dark ? "#1f2937" : "#e6f4f1";
+      g.fillStyle = dark ? "#1f2937" : "#fff1e6";
       g.beginPath();
       g.roundRect(x, 270, w, 44, 22);
       g.fill();
-      g.fillStyle = dark ? "#5eead4" : "#0f766e";
+      g.fillStyle = dark ? "#fdba74" : "#ea580c";
       g.fillText(t, x + 16, 293);
       x += w + 14;
     });
@@ -179,7 +179,7 @@ function Robot() {
         </mesh>
       ))}
       <RoundedBox args={[0.32, 0.22, 0.26]} radius={0.03} position={[0, 0.2, 0]} castShadow>
-        <meshStandardMaterial color="#14b8a6" roughness={0.4} />
+        <meshStandardMaterial color="#f97316" roughness={0.4} />
       </RoundedBox>
       <group ref={head} position={[0, 0.42, 0]}>
         <RoundedBox args={[0.26, 0.18, 0.2]} radius={0.03} castShadow>
@@ -229,11 +229,11 @@ function Mug() {
     <group position={[1.25, 0, 0.55]}>
       <mesh position={[0, 0.1, 0]} castShadow>
         <cylinderGeometry args={[0.08, 0.075, 0.2, 24]} />
-        <meshStandardMaterial color="#0f766e" roughness={0.5} />
+        <meshStandardMaterial color="#ea580c" roughness={0.5} />
       </mesh>
       <mesh position={[0.09, 0.1, 0]} rotation={[0, 0, Math.PI / 2]}>
         <torusGeometry args={[0.05, 0.012, 8, 20]} />
-        <meshStandardMaterial color="#0f766e" />
+        <meshStandardMaterial color="#ea580c" />
       </mesh>
     </group>
   );
@@ -303,7 +303,14 @@ function Room({ dark }: { dark: boolean }) {
             <meshBasicMaterial color="#fff4c2" />
           </mesh>
         )}
-        {/* frame + blinds */}
+        {/* vertical blinds */}
+        {Array.from({ length: 22 }).map((_, i) => (
+          <mesh key={`slat-${i}`} position={[-2.1 + i * 0.2, 0, 0.035]} rotation={[0, 0.9, 0]}>
+            <boxGeometry args={[0.13, 1.5, 0.005]} />
+            <meshStandardMaterial color={dark ? "#94a3b8" : "#f8fafc"} roughness={0.6} />
+          </mesh>
+        ))}
+        {/* frame */}
         <mesh position={[0, 0, 0.02]}>
           <boxGeometry args={[4.5, 0.06, 0.04]} />
           <meshStandardMaterial color="#6b4f3a" />
@@ -357,7 +364,7 @@ export default function DeskScene({ dark, zoom }: Props) {
   const card = useProfileTexture(dark);
   return (
     <Canvas shadows dpr={[1, 2]} camera={{ position: [0.3, 1.6, 4.3], fov: 44 }} gl={{ antialias: true }}>
-      <color attach="background" args={[dark ? "#0f172a" : "#f5f3ef"]} />
+      <color attach="background" args={[dark ? "#121212" : "#f5f5f4"]} />
       <ambientLight intensity={dark ? 0.35 : 0.8} />
       <directionalLight
         position={[2, 4, 3]}
