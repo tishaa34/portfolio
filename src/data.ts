@@ -125,6 +125,7 @@ export const projects: Project[] = [
       "Splitting work between two people without stepping on each other.",
     ],
     stack: ["Full-stack", "B2B sales ops", "Team of two"], // TODO: replace with the actual tech stack
+    links: [{label: "DealFlow360", href: "https://dealflow360-app.onrender.com"}],
     accent: "#2563eb",
   },
   {
