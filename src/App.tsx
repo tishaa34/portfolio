@@ -116,9 +116,9 @@ export default function App() {
           <h2>Skills</h2>
           <div className="skills-grid">
             {skills.map((s, i) => (
-              <div className="skill" key={s.name} style={{ animationDelay: `${i * 30}ms` }} title={s.name}>
+              <div className="skill" key={s.name} style={{ animationDelay: `${i * 30}ms` }} tabIndex={0} aria-label={s.name}>
                 <SkillIcon skill={s} dark={dark} />
-                <span>{s.name}</span>
+                <span className="skill-name">{s.name}</span>
               </div>
             ))}
           </div>
