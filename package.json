@@ -7,7 +7,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@pmndrs/assets": "^1.7.0",
+    "@fontsource-variable/m-plus-1": "^6.0.1",
+    "@fontsource/dynalight": "^6.0.0",
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^8.18.0",
     "@react-three/postprocessing": "^2.19.1",

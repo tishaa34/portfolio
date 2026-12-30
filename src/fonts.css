@@ -1,0 +1,13 @@
+/* Self-hosted, Latin only: no third-party request blocks the first paint. */
+@font-face {
+  font-family: "M PLUS 1 Variable";
+  font-display: swap;
+  font-weight: 100 900;
+  src: url("@fontsource-variable/m-plus-1/files/m-plus-1-latin-wght-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Dynalight";
+  font-display: swap;
+  font-weight: 400;
+  src: url("@fontsource/dynalight/files/dynalight-latin-400-normal.woff2") format("woff2");
+}

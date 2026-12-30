@@ -6,12 +6,19 @@
     <title>Tisha Dharani · Software Engineer</title>
     <meta name="description" content="Tisha Dharani — Software Engineer at STEMbotix. LMS platforms, Keycloak SSO, AWS infrastructure and QA." />
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230f766e'/><text x='16' y='21' font-size='14' font-family='sans-serif' font-weight='700' fill='white' text-anchor='middle'>TD</text></svg>" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Dynalight&family=M+PLUS+1:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <script>
+      // Pick the theme before first paint so the right still image loads once.
+      (function () {
+        var d;
+        try { d = localStorage.getItem("theme"); } catch (e) {}
+        if (!d) d = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.theme = d;
+      })();
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Shown until React starts -->
+    <div id="root"><div class="hero"><div class="scene"><div class="poster"></div></div></div></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

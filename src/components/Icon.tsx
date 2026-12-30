@@ -1,4 +1,10 @@
 import {
+  siDocker,
+  siExpress,
+  siFastify,
+  siJest,
+  siNextdotjs,
+  siTailwindcss,
   siGit,
   siGithub,
   siJavascript,
@@ -23,6 +29,7 @@ import type { Skill } from "../data";
 // Named imports keep the bundle small. Add an icon here when you add a skill to data.ts.
 const ICONS: Record<string, { path: string; hex: string }> = {
   siGit, siJavascript, siKeycloak, siMediapipe, siMongodb, siNestjs, siNodedotjs, siPostgresql,
+  siDocker, siExpress, siFastify, siJest, siNextdotjs, siTailwindcss,
   siPostman, siPrisma, siPytest, siPython, siReact, siRedis, siTensorflow, siTypescript, siZoho,
 };
 

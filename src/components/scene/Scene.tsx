@@ -1,21 +1,23 @@
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { ContactShadows, Environment, OrbitControls, useProgress } from "@react-three/drei";
-import { Bloom, EffectComposer, Vignette } from "@react-three/postprocessing";
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { ContactShadows, OrbitControls } from "@react-three/drei";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import type { OrbitControls as OrbitControlsImpl } from "three-stdlib";
-// CC0 HDR environment maps (Poly Haven via @pmndrs/assets), inlined so nothing is fetched at runtime
-import dayHdr from "@pmndrs/assets/hdri/apartment.exr";
-import nightHdr from "@pmndrs/assets/hdri/night.exr";
+import { EXRLoader, type OrbitControls as OrbitControlsImpl } from "three-stdlib";
+// CC0 HDR environment maps (Poly Haven via @pmndrs/assets). Only the one for the current theme is fetched.
+import dayHdr from "../../assets/day.exr?url";
+import nightHdr from "../../assets/night.exr?url";
 import { DeskLamp, DeskTop, Keyboard, MainMonitor, MouseAndPad, Mug, PC, PencilHolder, Robot, SideMonitor } from "./Desk";
 import { Room, Sunlight } from "./Room";
+
+// Bloom + vignette are desktop-only, so phones never download them.
+const Effects = lazy(() => import("./Effects"));
 
 export type SceneProps = {
   dark: boolean;
   exploring: boolean;
   scroll: number; // 0 at top of page → 1 after one viewport of scrolling
   mobile: boolean;
-  onProgress?: (pct: number) => void;
+  visible: boolean; // false once the hero is scrolled away: stops rendering
   onReady?: () => void;
 };
 
@@ -80,19 +82,42 @@ function CameraRig({ exploring, scroll }: { exploring: boolean; scroll: number }
   );
 }
 
-/** Reports loading progress, and signals ready after the first rendered frame. */
-function Loader({ onProgress }: Pick<SceneProps, "onProgress">) {
-  const { progress } = useProgress();
-  useEffect(() => onProgress?.(progress), [progress, onProgress]);
+const envCache = new Map<string, Promise<THREE.Texture>>();
+function loadEnv(url: string) {
+  let p = envCache.get(url);
+  if (!p) {
+    p = new EXRLoader().loadAsync(url).then((t) => {
+      t.mapping = THREE.EquirectangularReflectionMapping;
+      return t;
+    });
+    p.catch(() => envCache.delete(url));
+    envCache.set(url, p);
+  }
+  return p;
+}
+
+/** Image-based lighting. Keeps the old map while the other theme's one loads, so toggling never blanks the room. */
+function EnvironmentLight({ dark, onLoaded }: { dark: boolean; onLoaded: () => void }) {
+  const scene = useThree((s) => s.scene);
+  useEffect(() => {
+    let live = true;
+    scene.environmentIntensity = 0.55;
+    loadEnv(dark ? nightHdr : dayHdr)
+      .then((t) => live && (scene.environment = t))
+      .catch(() => {}) // the lamps and sunlight still light the room
+      .finally(() => live && onLoaded());
+    return () => {
+      live = false;
+    };
+  }, [dark, scene, onLoaded]);
   return null;
 }
+
+/** Signals ready once a complete frame is on screen, so the still image can fade out. */
 function Ready({ onReady }: { onReady?: () => void }) {
-  const done = useRef(false);
+  const frames = useRef(0);
   useFrame(() => {
-    if (!done.current) {
-      done.current = true;
-      onReady?.();
-    }
+    if (++frames.current === 3) onReady?.();
   });
   return null;
 }
@@ -100,8 +125,7 @@ function Ready({ onReady }: { onReady?: () => void }) {
 function World({ dark, exploring, mobile }: Pick<SceneProps, "dark" | "exploring" | "mobile">) {
   return (
     <>
-      <Environment files={dark ? nightHdr : dayHdr} environmentIntensity={dark ? 0.55 : 0.55} />
-      <Sunlight dark={dark} mapSize={mobile ? 1024 : 2048} />
+      <Sunlight dark={dark} mapSize={mobile ? 1024 : 1536} />
       <Room dark={dark} />
       <DeskTop dark={dark} />
       <SideMonitor position={[-1.15, 0.66, -0.4]} rotationY={0.38} />
@@ -113,30 +137,28 @@ function World({ dark, exploring, mobile }: Pick<SceneProps, "dark" | "exploring
       <DeskLamp dark={dark} position={[1.6, 0, -0.55]} />
       <PC dark={dark} position={[2.05, 0, -0.35]} />
       <Robot position={[-0.95, 0, 0.4]} />
-      <ContactShadows position={[0, 0.002, 0]} opacity={0.3} scale={5} blur={2.4} far={0.6} />
+      <ContactShadows position={[0, 0.002, 0]} opacity={0.3} scale={5} blur={2.4} far={0.6} frames={1} />
     </>
   );
 }
 
-export default function Scene({ dark, exploring, scroll, mobile, onProgress, onReady }: SceneProps) {
+export default function Scene({ dark, exploring, scroll, mobile, visible, onReady }: SceneProps) {
+  const [lit, setLit] = useState(false);
+  const onLoaded = useCallback(() => setLit(true), []);
   return (
     <Canvas
+      frameloop={visible ? "always" : "never"}
       shadows="percentage"
-      dpr={mobile ? [1, 1.5] : [1, 2]}
+      dpr={[1, 1.5]}
       camera={{ position: HOME.toArray(), fov: 42, near: 0.1, far: 40 }}
       gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: dark ? 1.0 : 1.05 }}
     >
       <color attach="background" args={[dark ? "#0b0d12" : "#e9e5df"]} />
-      <Loader onProgress={onProgress} />
+      <EnvironmentLight dark={dark} onLoaded={onLoaded} />
       <Suspense fallback={null}>
         <World dark={dark} exploring={exploring} mobile={mobile} />
-        <Ready onReady={onReady} />
-        {!mobile && (
-          <EffectComposer multisampling={4}>
-            <Bloom intensity={dark ? 0.9 : 0.35} luminanceThreshold={0.9} luminanceSmoothing={0.2} mipmapBlur />
-            <Vignette offset={0.28} darkness={dark ? 0.7 : 0.45} />
-          </EffectComposer>
-        )}
+        {lit && <Ready onReady={onReady} />}
+        {!mobile && <Effects dark={dark} />}
       </Suspense>
       <CameraRig exploring={exploring} scroll={scroll} />
     </Canvas>

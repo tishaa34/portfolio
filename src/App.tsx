@@ -1,10 +1,24 @@
-import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { about, currentlyLearning, profile, projects, skills, type Project } from "./data";
 import { GithubMark, SkillIcon } from "./components/Icon";
 
-const Scene = lazy(() => import("./components/scene/Scene"));
+// Start downloading the 3D desk right away instead of waiting for React's first render.
+const sceneModule = import("./components/scene/Scene");
+sceneModule.catch(() => {}); // the still image stays if it can't load
+const Scene = lazy(() => sceneModule);
 
 const isMobile = () => window.matchMedia?.("(max-width: 768px), (pointer: coarse)").matches ?? false;
+
+/** If the 3D scene fails (no WebGL, lost connection), keep the page and the still image. */
+class SceneBoundary extends Component<{ children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  render() {
+    return this.state.failed ? null : this.props.children;
+  }
+}
 
 const sections = ["skills", "projects", "about", "contact"] as const;
 
@@ -20,11 +34,12 @@ export default function App() {
   const [dark, setDark] = useState(readTheme);
   const [zoom, setZoom] = useState(0);
   const [exploring, setExploring] = useState(false);
-  const [progress, setProgress] = useState(0);
+  const [heroVisible, setHeroVisible] = useState(true);
   const [ready, setReady] = useState(false);
   const [mobile] = useState(isMobile);
   const [active, setActive] = useState<string>("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const onReady = useCallback(() => setReady(true), []);
   const skillsRef = useRef<HTMLDivElement>(null);
   const [skillsIn, setSkillsIn] = useState(false);
 
@@ -51,7 +66,8 @@ export default function App() {
 
   useEffect(() => {
     const onScroll = () => {
-      setZoom(window.scrollY / window.innerHeight);
+      setZoom(Math.min(window.scrollY / window.innerHeight, 1));
+      setHeroVisible(window.scrollY < window.innerHeight);
       let current = "";
       for (const id of sections) {
         const el = document.getElementById(id);
@@ -99,13 +115,15 @@ export default function App() {
       </nav>
 
       <header id="top" className="hero">
-        <div className={`scene ${exploring ? "exploring" : ""}`}>
-          <Suspense fallback={null}>
-            <Scene dark={dark} exploring={exploring} scroll={zoom} mobile={mobile} onProgress={setProgress} onReady={() => setReady(true)} />
-          </Suspense>
-          <div className={`scene-loading ${ready ? "done" : ""}`} aria-hidden={ready}>
-            <div className="spinner" />
-            <span>Setting up the desk… {Math.round(progress)}%</span>
+        <div className={`scene ${ready ? "ready" : ""} ${exploring ? "exploring" : ""}`}>
+          {/* A still of the desk shows instantly; the live 3D version fades in over it. */}
+          <div className="poster" />
+          <div className="scene-3d">
+            <SceneBoundary>
+              <Suspense fallback={null}>
+                <Scene dark={dark} exploring={exploring} scroll={zoom} mobile={mobile} visible={heroVisible} onReady={onReady} />
+              </Suspense>
+            </SceneBoundary>
           </div>
         </div>
         <div className="hero-copy">

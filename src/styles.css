@@ -29,7 +29,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: "M PLUS 1", system-ui, sans-serif;
+  font-family: "M PLUS 1 Variable", system-ui, sans-serif;
   line-height: 1.6;
   transition: background 0.3s, color 0.3s;
 }
@@ -58,20 +58,23 @@ a { color: inherit; text-decoration: none; }
 .scene canvas { touch-action: pan-y; }
 .scene.exploring canvas { touch-action: none; cursor: grab; }
 .scene.exploring canvas:active { cursor: grabbing; }
-.scene-loading {
-  position: absolute; inset: 0; display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center;
-  background: var(--bg); color: var(--muted); font-weight: 600; transition: opacity 0.6s ease 0.2s, visibility 0.6s ease 0.2s;
+/* Still image of the desk: same height and centre as the 3D camera, so the swap lines up. */
+.poster, .scene-3d { position: absolute; inset: 0; }
+.poster { background: #e9e5df url("./assets/desk-light.webp") center / cover no-repeat; }
+[data-theme="dark"] .poster { background-color: #0b0d12; background-image: url("./assets/desk-dark.webp"); }
+@media (max-aspect-ratio: 4/5) {
+  .poster { background-image: url("./assets/desk-light-tall.webp"); }
+  [data-theme="dark"] .poster { background-image: url("./assets/desk-dark-tall.webp"); }
 }
-.scene-loading.done { opacity: 0; visibility: hidden; }
-.spinner { width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--primary); animation: spin 0.9s linear infinite; }
-@keyframes spin { to { transform: rotate(360deg); } }
+.scene-3d { opacity: 0; transition: opacity 0.5s ease; }
+.scene.ready .scene-3d { opacity: 1; }
 .explore.hidden { opacity: 0; pointer-events: none; }
 .explore { transition: opacity 0.4s, transform 0.15s; }
 
 /* HTML card rendered on the 3D monitor */
 .screen-card {
   box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 42px;
-  font-family: "M PLUS 1", sans-serif; color: #1f2937; user-select: none;
+  font-family: "M PLUS 1 Variable", sans-serif; color: #1f2937; user-select: none;
 }
 .screen-card.dark { color: #e5e7eb; }
 .screen-id { display: flex; align-items: center; gap: 26px; }
