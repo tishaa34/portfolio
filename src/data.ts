@@ -67,7 +67,7 @@ export const projects: Project[] = [
     kind: "Professional | STEMbotix",
     summary:
       "A multi-school, multi-tenant learning platform used by students, instructors and institutes. I work across the product: features, QA, security verification and the AWS infrastructure it runs on.",
-    stats: ["6,000+ students", "240 institutes", "2–3 releases / month"],
+    stats: ["26,000+ students", "800+ institutes", "300 instructors", "2–3 releases / month"],
     built: [
       "A Program Manager role that runs several departments at once, with its own dashboard, permissions and audit log.",
       "Class-based courses: students get their class's courses, progress is tracked per class, and whole classes can be promoted at year end.",

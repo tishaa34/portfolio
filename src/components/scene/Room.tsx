@@ -224,9 +224,9 @@ function whiteboardTexture() {
     ["☑ pytest green", "☑ UAT sign-off", "☑ pg_dump → S3", "☐ ship it 🚀"].forEach((t, i) => g.fillText(t, 80, 410 + i * 56));
     g.fillStyle = "#ea580c";
     g.font = "bold 46px 'Comic Sans MS', 'Segoe Print', cursive";
-    g.fillText("6k+ students", 640, 470);
+    g.fillText("26k+ students", 640, 470);
     g.strokeStyle = "#ea580c";
-    g.beginPath(); g.moveTo(640, 490); g.lineTo(930, 490); g.stroke();
+    g.beginPath(); g.moveTo(640, 490); g.lineTo(955, 490); g.stroke();
   });
 }
 
